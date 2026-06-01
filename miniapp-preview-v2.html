@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外刊小程序改版 v3</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg2: #f7f7f5;
+  --bg3: #f1f0ec;
+  --t1: #1a1a18;
+  --t2: #6b6b66;
+  --t3: #9e9e98;
+  --bd: rgba(0,0,0,0.1);
+  --bd2: rgba(0,0,0,0.18);
+  --purple: #534AB7;
+  --purple-bg: #EEEDFE;
+  --purple2: #7F77DD;
+  --green: #3B6D11;
+  --green-bg: #EAF3DE;
+  --r-md: 8px;
+  --r-lg: 12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e8e7e3;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:40px 16px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+
+.phone{width:375px;background:var(--bg3);border-radius:44px;border:8px solid #1a1a18;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.15);position:relative}
+.status-bar{background:linear-gradient(135deg,#534AB7 0%,#7F77DD 100%);padding:14px 28px 10px;display:flex;justify-content:space-between;align-items:center}
+.status-bar .time{font-size:15px;font-weight:600;color:#fff}
+.status-bar .icons{font-size:13px;color:#fff;letter-spacing:2px}
+
+.page{height:740px;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+.page::-webkit-scrollbar{width:0}
+
+/* ---- 首页顶部（紫色渐变 + 浮动计划卡片，参考 redesign） ---- */
+.top-bar{background:linear-gradient(135deg,#534AB7 0%,#7F77DD 100%);padding:16px 20px 24px;position:relative;overflow:hidden}
+.top-bar::before{content:'';position:absolute;top:-60px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.06)}
+.top-bar::after{content:'';position:absolute;bottom:-30px;left:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.04)}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.greeting-left .hi{font-size:14px;color:rgba(255,255,255,0.8);margin-bottom:2px}
+.greeting-left .title{font-size:24px;font-weight:700;color:#fff;letter-spacing:-0.5px}
+.greeting-left .sub{font-size:16px;color:rgba(255,255,255,0.85);margin-top:2px;font-weight:600}
+.streak-badge{background:rgba(255,255,255,0.18);backdrop-filter:blur(4px);border-radius:14px;padding:8px 14px;text-align:center;min-width:56px;border:.5px solid rgba(255,255,255,0.2)}
+.streak-badge .num{font-size:26px;font-weight:700;color:#fff;line-height:1}
+.streak-badge .lbl{font-size:10px;color:rgba(255,255,255,0.8);margin-top:2px;font-weight:500}
+
+.plan-card{background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);margin:-10px 16px 0;border-radius:var(--r-lg);padding:14px 18px;position:relative;z-index:2;box-shadow:0 4px 20px rgba(83,74,183,0.10)}
+.plan-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.plan-top .label{font-size:13px;font-weight:600;color:var(--t1)}
+.plan-top .day{font-size:12px;color:var(--purple);font-weight:600;background:var(--purple-bg);padding:3px 10px;border-radius:20px}
+.plan-bar-track{height:6px;background:#EDEAFB;border-radius:3px;overflow:hidden}
+.plan-bar-fill{height:100%;background:linear-gradient(90deg,#7F77DD,#534AB7);border-radius:3px;transition:width .6s ease}
+.plan-stats{display:flex;justify-content:space-around;margin-top:10px;gap:4px}
+.plan-stat{text-align:center;flex:1}
+.plan-stat .val{font-size:16px;font-weight:700;color:var(--t1)}
+.plan-stat .key{font-size:10px;color:var(--t2);margin-top:2px;line-height:1.3}
+.plan-stat .val.purple{color:var(--purple)}
+.plan-stat .val.green{color:var(--green)}
+
+/* ---- 今日打卡目标（独立区域） ---- */
+.goal-row{display:flex;align-items:center;gap:10px;padding:14px 20px 6px}
+.goal-label{font-size:14px;font-weight:600;color:var(--t1)}
+.goal-pct{font-size:13px;color:var(--t3);margin-left:auto;font-weight:500}
+.goal-bars{display:flex;gap:6px;align-items:center}
+.goal-bar{width:32px;height:6px;border-radius:3px;background:#E5E7EB;transition:background .3s}
+.goal-bar.done-yes{background:var(--purple)}
+
+/* ---- 任务卡片 ---- */
+.section-label{display:flex;align-items:center;gap:8px;padding:18px 20px 10px}
+.section-dot{width:6px;height:6px;border-radius:50%}
+.dot-purple{background:var(--purple)}
+.dot-gray{background:#B4B2A9}
+.section-label .text{font-size:13px;color:var(--t2);font-weight:500}
+
+.task-card{background:var(--bg);border-radius:var(--r-lg);border:.5px solid var(--bd);padding:14px 16px;margin:0 16px 10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .15s;position:relative;border-left:3px solid var(--purple)}
+.task-card:active{transform:scale(.98);border-color:var(--bd2)}
+.task-card.completed{background:var(--bg2);border-left-color:var(--green);border-top-color:var(--bd);border-right-color:var(--bd);border-bottom-color:var(--bd)}
+.task-card.completed .t-name{color:var(--t3)}
+.task-card.completed .t-desc{color:var(--t3)}
+.task-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.task-body{flex:1}
+.task-body .t-name{font-size:15px;font-weight:500;color:var(--t1)}
+.task-body .t-desc{font-size:13px;color:var(--t2);margin-top:2px}
+.task-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.done-circle{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.done-yes{background:var(--green-bg);color:var(--green);font-size:14px;font-size:16px}
+.done-no{background:var(--bg2);border:1.5px solid #d3d1c7}
+
+.divider{margin:4px 16px;height:.5px;background:var(--bd)}
+.read-full-label{padding:14px 20px 8px;font-size:14px;color:var(--t1);font-weight:600}
+.article-card{background:var(--bg);border-radius:var(--r-lg);border:.5px solid var(--bd);padding:14px 16px;margin:0 16px 12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:12px}
+.article-card .ac-doc{font-size:28px;flex-shrink:0}
+.article-card .ac-info{flex:1;min-width:0}
+.article-card .ac-info .name{font-size:15px;font-weight:500;color:var(--t1);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.article-card .ac-info .meta{font-size:12px;color:var(--t3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.article-card .ac-arrow{font-size:14px;color:var(--purple);font-weight:500;white-space:nowrap;flex-shrink:0}
+.article-card:active{background:var(--bg2)}
+
+.bottom-info{margin:0 16px 24px}
+.bottom-info .bi-row{display:flex;align-items:flex-start;gap:6px;padding:3px 0}
+.bottom-info .bi-label{font-size:12px;color:var(--t3);white-space:nowrap;flex-shrink:0;margin-top:1px}
+.bottom-info .bi-text{font-size:12px;color:var(--t2);line-height:1.6;font-weight:500}
+
+/* ---- 详情页样式 ---- */
+.detail-page{display:none;height:740px;overflow-y:auto;background:var(--bg)}
+.detail-page::-webkit-scrollbar{width:0}
+.detail-page.active{display:block}
+
+.detail-nav{position:sticky;top:0;background:var(--bg);z-index:10;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:.5px solid var(--bd)}
+.detail-nav .back{font-size:22px;color:var(--t1);cursor:pointer;width:32px;display:flex;align-items:center;justify-content:center}
+.detail-nav .d-title{font-size:17px;font-weight:600;color:var(--t1)}
+
+.detail-content{padding:0 16px 40px}
+
+/* ---- 翻页卡片通用 ---- */
+.card-swiper{display:flex;flex-direction:column;min-height:500px}
+.card-page{display:none;flex-direction:column;flex:1;animation:cardIn .25s ease}
+.card-page.active{display:flex}
+@keyframes cardIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+.card-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.card-nav .nav-btn{padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.nav-next{background:var(--purple);color:#fff}
+.nav-next:active{background:#4640a5}
+.card-nav .nav-pos{font-size:13px;color:var(--t3);font-weight:500}
+.card-nav .nav-done{display:none;font-size:14px;font-weight:600;color:var(--green)}
+
+/* 核心词汇卡片 */
+.vocab-card{padding:40px 8px 24px;text-align:center}
+.vocab-card .vc-word{font-size:28px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.vocab-card .vc-phonetic{font-size:16px;color:var(--t3);margin-bottom:32px}
+
+/* 同义替换卡片 */
+.swap-card{padding:40px 4px 24px}
+.swap-card .sc-original{font-size:18px;font-weight:600;color:var(--t1);margin-bottom:28px;line-height:1.6;padding:16px;background:var(--bg2);border-radius:var(--r-lg)}
+
+/* 短语积累卡片 */
+.phrase-card-fp{padding:40px 4px 24px;text-align:left}
+.phrase-card-fp .pc-phrase{font-size:24px;font-weight:700;color:var(--t1);margin-bottom:32px;text-align:center}
+.phrase-card-fp .answer-box{text-align:left}
+
+/* 长难句 - 分层点击 */
+.sentence-box{background:var(--bg2);border-radius:var(--r-lg);padding:16px;margin:14px 0}
+.sentence-en{font-size:14px;color:var(--t1);line-height:1.8;margin-bottom:10px}
+.sentence-toggle{display:inline-block;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;margin:4px 4px 4px 0;transition:all .15s;border:none}
+.toggle-main{background:#E6F1FB;color:#185FA5}
+.toggle-mod{background:#EEEDFE;color:#534AB7}
+.toggle-trans{background:#EAF3DE;color:#3B6D11}
+.sentence-layer{display:none;margin-top:10px;padding:12px;border-radius:var(--r-md);animation:fadeIn .2s ease}
+.sentence-layer.show{display:block}
+.layer-main{background:#E6F1FB}
+.layer-mod{background:#EEEDFE}
+.layer-trans{background:#EAF3DE}
+.layer-label{font-size:12px;font-weight:600;margin-bottom:6px}
+.layer-text{font-size:13px;color:var(--t1);line-height:1.8}
+
+/* 通用题目 */
+.reading-passage{background:var(--bg2);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:14px}
+.reading-passage .rp-label{font-size:12px;color:var(--t3);margin-bottom:6px}
+.reading-passage .rp-text{font-size:13px;color:var(--t1);line-height:1.8}
+.question-box{margin-bottom:14px}
+.question-box .q-text{font-size:14px;font-weight:500;color:var(--t1);margin-bottom:10px;line-height:1.6}
+.question-box .q-num{font-size:11px;color:var(--t3);margin-bottom:4px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r-md);margin-bottom:6px;cursor:pointer;transition:all .15s;font-size:14px;color:var(--t2);border:.5px solid var(--bd)}
+.option:hover{background:var(--bg2)}
+.option.selected{background:var(--purple-bg);border-color:var(--purple);color:var(--purple)}
+.option.correct{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.option.wrong{background:#FDE8E8;border-color:#E53E3E;color:#E53E3E}
+.answer-box{background:var(--green-bg);border-radius:var(--r-lg);padding:14px 16px;margin-top:12px;display:none}
+.answer-box.show{display:block}
+.answer-box .ab-title{font-size:13px;font-weight:600;color:var(--green);margin-bottom:6px}
+.answer-box .ab-text{font-size:13px;color:var(--t2);line-height:1.7}
+.submit-btn{width:100%;padding:12px;border-radius:var(--r-lg);background:var(--purple);color:#fff;font-size:15px;font-weight:600;text-align:center;cursor:pointer;border:none;margin-top:12px}
+
+/* 底部通用 */
+.detail-bottom{margin:0}
+
+.source-banner{margin:12px 16px 4px;padding:8px 14px;background:var(--bg);border-radius:var(--r-md);border:.5px solid var(--bd);font-size:12px;color:var(--t3);display:flex;align-items:center;gap:4px;cursor:pointer}
+.source-banner .sb-title{color:var(--t2);font-weight:500}
+.source-banner .sb-arrow{margin-left:auto;font-size:13px;color:var(--t3)}
+
+.fade-in{animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ---- 模块完成弹窗（含继续按钮） ---- */
+.module-done-card{display:none;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:#fff;border-radius:20px;padding:28px 24px 20px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.18);z-index:150;width:280px;animation:mdcIn .3s ease}
+.module-done-card.show{display:block}
+@keyframes mdcIn{0%{opacity:0;transform:translate(-50%,-50%) scale(0.9)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.module-done-card .mdc-icon{font-size:40px;margin-bottom:10px}
+.module-done-card .mdc-title{font-size:17px;font-weight:700;color:var(--t1);margin-bottom:18px}
+.module-done-card .mdc-sub{font-size:13px;color:var(--t3);margin-bottom:18px}
+.module-done-card .mdc-btn{display:block;width:100%;padding:12px;border-radius:var(--r-lg);background:var(--purple);color:#fff;font-size:15px;font-weight:600;text-align:center;cursor:pointer;border:none;margin-bottom:8px}
+.module-done-card .mdc-btn:active{background:#4640a5}
+.module-done-card .mdc-back{font-size:13px;color:var(--t3);cursor:pointer;padding:4px 0}
+.module-done-card .mdc-back:hover{color:var(--t2)}
+
+/* ---- 撒花动效 + 全完成覆盖卡 ---- */
+.confetti-layer{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:100}
+.confetti-piece{position:absolute;border-radius:2px}
+.all-done-overlay{display:none;position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#fff;border-radius:20px;padding:28px 24px 20px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.18);z-index:110;width:280px}
+.all-done-overlay.show{display:block;animation:mdcIn .4s ease}
+.all-done-overlay .ado-icon{font-size:48px;margin-bottom:10px}
+.all-done-overlay .ado-title{font-size:18px;font-weight:700;color:var(--green);margin-bottom:4px}
+.all-done-overlay .ado-sub{font-size:13px;color:var(--t2);margin-bottom:18px}
+.all-done-overlay .ado-btn{display:inline-block;padding:12px 36px;background:var(--green);color:#fff;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer}
+.all-done-overlay .ado-btn:active{opacity:.85}
+
+/* ---- 底部导航 ---- */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:.5px solid var(--bd);display:flex;justify-content:space-around;padding:6px 0 10px;z-index:50}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:2px 16px}
+.nav-item .nav-icon{font-size:20px}
+.nav-item .nav-label{font-size:10px;font-weight:500;color:var(--t3)}
+.nav-item.active .nav-label{color:var(--purple)}
+
+/* ---- 音频控制条 ---- */
+.audio-bar{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:.5px solid var(--bd);z-index:60}
+.audio-progress{height:3px;background:var(--bg2);width:100%}
+.audio-progress-fill{height:100%;background:var(--purple);transition:width .3s;border-radius:0 2px 2px 0}
+.audio-controls{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px 12px;position:relative}
+.audio-bar .ab-btn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.audio-bar .ab-btn:active{transform:scale(.92)}
+.audio-bar .ab-prev{background:var(--bg2);color:var(--purple)}
+.audio-bar .ab-play{width:42px;height:42px;background:var(--purple);color:#fff;font-size:18px}
+.audio-bar .ab-next{background:var(--bg2);color:var(--purple)}
+.audio-bar .ab-speed{position:absolute;right:16px;font-size:12px;font-weight:600;color:var(--purple);background:rgba(83,74,183,0.08);padding:4px 10px;border-radius:12px;cursor:pointer;white-space:nowrap;user-select:none}
+.audio-bar .ab-speed:active{background:rgba(83,74,183,0.15)}
+.audio-speed-popup{position:absolute;bottom:100%;right:12px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);padding:6px 0;margin-bottom:6px;display:none;z-index:10}
+.audio-speed-popup.show{display:block}
+.audio-speed-popup .asp-item{padding:8px 20px;font-size:13px;color:var(--t2);cursor:pointer;white-space:nowrap;text-align:center}
+.audio-speed-popup .asp-item:hover{background:var(--bg2)}
+.audio-speed-popup .asp-item.active{color:var(--purple);font-weight:600}
+
+/* ---- 句子高亮 ---- */
+.sent-span{padding:2px 0;transition:background .3s,border-radius .3s}
+.sent-span.active{background:rgba(83,74,183,0.12);border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="confetti-layer" id="confettiLayer"></div>
+  <!-- 全完成覆盖卡（和撒花一起出现） -->
+  <div class="all-done-overlay" id="allDoneOverlay">
+    <div class="ado-icon">🎉</div>
+    <div class="ado-title">今日全部完成！</div>
+    <div class="ado-sub">积少成多，考研必胜✊</div>
+    <div class="ado-btn" onclick="closeAllDone()">明天继续</div>
+  </div>
+  <!-- 模块完成弹窗（含继续按钮） -->
+  <div class="module-done-card" id="moduleDoneCard">
+    <div class="mdc-icon">✅</div>
+    <div class="mdc-title" id="mdcTitle">背单词 完成！</div>
+    <div class="mdc-sub" id="mdcSub">太棒了，继续加油！</div>
+    <div class="mdc-btn" id="mdcBtn" onclick="goNextFromDone()">继续 同义替换 →</div>
+    <div class="mdc-back" onclick="closeModuleDone()">返回</div>
+  </div>
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons">battery</span>
+  </div>
+
+  <!-- 底部导航（固定在手机框内底部） -->
+  <div class="bottom-nav" id="bottomNav">
+    <div class="nav-item active" onclick="switchTab('home')" id="navHome">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">首页</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('vocab')" id="navVocab">
+      <span class="nav-icon">📝</span>
+      <span class="nav-label">背单词</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('profile')" id="navProfile">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">我的</span>
+    </div>
+  </div>
+
+  <!-- ====== 新手说明页（首次进入自动展示） ====== -->
+  <div class="page" id="introPage" style="display:block;background:#fff">
+    <div style="display:flex;flex-direction:column;height:100%">
+      <!-- 顶部 -->
+      <div style="background:linear-gradient(135deg,#534AB7 0%,#7F77DD 100%);padding:40px 24px 32px;text-align:center;position:relative;overflow:hidden;flex-shrink:0">
+        <div style="position:absolute;top:-30px;right:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.06)"></div>
+        <div style="position:absolute;bottom:-20px;left:-10px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.04)"></div>
+        <div style="font-size:28px;font-weight:700;color:#fff;margin-bottom:4px;position:relative">100天考研英语突破计划</div>
+        <div style="font-size:14px;color:rgba(255,255,255,0.8);position:relative">每天10分钟，从词汇到长难句逐级突破</div>
+      </div>
+
+      <!-- 可滚动内容区 -->
+      <div style="flex:1;overflow-y:auto;overflow-x:hidden;min-height:0">
+        <!-- 学习路径 -->
+        <div style="padding:24px 20px 16px">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:16px">📚 每天学什么</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <!-- 背单词 -->
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--purple-bg);border-radius:12px">
+              <div style="width:40px;height:40px;border-radius:10px;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📚</div>
+              <div>
+                <div style="font-size:15px;font-weight:600;color:var(--t1)">背单词</div>
+                <div style="font-size:12px;color:var(--t2);margin-top:2px">考研高频核心词，选词识义</div>
+              </div>
+            </div>
+            <!-- 同义替换 -->
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#E1F5EE;border-radius:12px">
+              <div style="width:40px;height:40px;border-radius:10px;background:#38A169;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🔄</div>
+              <div>
+                <div style="font-size:15px;font-weight:600;color:var(--t1)">同义替换</div>
+                <div style="font-size:12px;color:var(--t2);margin-top:2px">阅读提分密码，辨析近义表达</div>
+              </div>
+            </div>
+            <!-- 短语积累 -->
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#F5E6D3;border-radius:12px">
+              <div style="width:40px;height:40px;border-radius:10px;background:#D4883A;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🔑</div>
+              <div>
+                <div style="font-size:15px;font-weight:600;color:var(--t1)">短语积累</div>
+                <div style="font-size:12px;color:var(--t2);margin-top:2px">写作翻译利器，掌握常考搭配</div>
+              </div>
+            </div>
+            <!-- 长难句 -->
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#E6F1FB;border-radius:12px">
+              <div style="width:40px;height:40px;border-radius:10px;background:#185FA5;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🔍</div>
+              <div>
+                <div style="font-size:15px;font-weight:600;color:var(--t1)">长难句</div>
+                <div style="font-size:12px;color:var(--t2);margin-top:2px">兜底王牌，逐层拆解句子结构</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分割线 -->
+        <div style="height:.5px;background:var(--bd);margin:4px 20px"></div>
+
+        <!-- 学习结果 -->
+        <div style="padding:16px 20px">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:14px">🎯 100天你能获得什么</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="background:var(--bg2);border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:24px;font-weight:700;color:var(--purple)">800+</div>
+              <div style="font-size:12px;color:var(--t2);margin-top:4px">高频核心词</div>
+            </div>
+            <div style="background:var(--bg2);border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:24px;font-weight:700;color:#38A169">150+</div>
+              <div style="font-size:12px;color:var(--t2);margin-top:4px">同义替换组合</div>
+            </div>
+            <div style="background:var(--bg2);border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:24px;font-weight:700;color:#D4883A">120+</div>
+              <div style="font-size:12px;color:var(--t2);margin-top:4px">常考短语</div>
+            </div>
+            <div style="background:var(--bg2);border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:24px;font-weight:700;color:#185FA5">80+</div>
+              <div style="font-size:12px;color:var(--t2);margin-top:4px">长难句拆解</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 学习路径说明 -->
+        <div style="padding:8px 20px 16px">
+          <div style="font-size:13px;color:var(--t2);line-height:1.7;background:var(--bg3);border-radius:10px;padding:14px 16px">
+            <span style="font-weight:600;color:var(--t1)">💡 学习路径</span><br>
+            每天4个微任务，从<span style="color:var(--purple);font-weight:500">背单词</span>到<span style="color:#38A169;font-weight:500">同义替换</span>到<span style="color:#D4883A;font-weight:500">短语积累</span>到<span style="color:#185FA5;font-weight:500">长难句</span>，逐步深入。内容全部来自考研题源外刊，学完即可对接真题。完成1项即计入学习进度，坚持就是胜利。
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部按钮（固定在底部，不参与滚动） -->
+      <div style="flex-shrink:0;padding:12px 20px 20px;background:#fff">
+        <div id="introBtn" onclick="closeIntro()" style="background:var(--purple);color:#fff;font-size:16px;font-weight:600;text-align:center;padding:14px;border-radius:var(--r-lg);cursor:pointer">开始学习</div>
+        <div id="introSkip" onclick="closeIntro()" style="font-size:13px;color:var(--t3);text-align:center;margin-top:10px;cursor:pointer">跳过</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 首页 ====== -->
+  <div class="page" id="homePage" style="display:none">
+
+    <!-- 紫色渐变顶部 -->
+    <div class="top-bar">
+      <div class="top-row">
+        <div class="greeting-left">
+          <div class="title">每天10分钟</div>
+          <div class="sub">考研更轻松</div>
+        </div>
+        <div class="streak-badge">
+          <div class="num" id="streakNum">5</div>
+          <div class="lbl">🔥 连续天数</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 浮动计划卡片 -->
+    <div class="plan-card">
+      <div class="plan-top">
+        <span class="label">📋 考研英语 · 100天学习计划</span>
+        <span class="day">第 47 天</span>
+      </div>
+      <div class="plan-bar-track" style="margin-top:8px"><div class="plan-bar-fill" id="planBarFill" style="width:47%"></div></div>
+    </div>
+
+    <!-- 今日打卡目标（独立区域，参考截图样式） -->
+    <div class="goal-row" id="goalRow">
+      <span class="goal-label">今日学习</span>
+      <span class="goal-pct" id="goalPct">0/4</span>
+      <div class="goal-bars" id="goalBars">
+        <div class="goal-bar done-no"></div>
+        <div class="goal-bar done-no"></div>
+        <div class="goal-bar done-no"></div>
+        <div class="goal-bar done-no"></div>
+      </div>
+    </div>
+
+    <!-- 4个任务卡 -->
+    <div class="task-card" onclick="goDetail('vocab')" id="taskCard_vocab" style="margin-top:10px">
+      <div class="task-icon" style="background:#EEEDFE;font-size:22px">📚</div>
+      <div class="task-body"><div class="t-name">背单词</div><div class="t-desc" id="descVocab">考研英语高频核心词</div></div>
+      <div class="task-right"><div class="done-circle done-no" data-id="vocab" id="circle_vocab"></div></div>
+    </div>
+
+    <div class="task-card" onclick="goDetail('swap')" id="taskCard_swap">
+      <div class="task-icon" style="background:#E1F5EE;font-size:22px">🔄</div>
+      <div class="task-body"><div class="t-name">同义替换</div><div class="t-desc" id="descSwap">考研阅读的提分密码</div></div>
+      <div class="task-right"><div class="done-circle done-no" data-id="swap" id="circle_swap"></div></div>
+    </div>
+
+    <div class="task-card" onclick="goDetail('phrase')" id="taskCard_phrase">
+      <div class="task-icon" style="background:#F5E6D3;font-size:22px">🔑</div>
+      <div class="task-body"><div class="t-name">短语积累</div><div class="t-desc" id="descPhrase">写作翻译的加分利器</div></div>
+      <div class="task-right"><div class="done-circle done-no" data-id="phrase" id="circle_phrase"></div></div>
+    </div>
+
+    <div class="task-card" onclick="goDetail('sentence')" id="taskCard_sentence">
+      <div class="task-icon" style="background:#E6F1FB;font-size:22px">🔍</div>
+      <div class="task-body"><div class="t-name">长难句</div><div class="t-desc" id="descSentence">考研英语的兜底王牌</div></div>
+      <div class="task-right"><div class="done-circle done-no" data-id="sentence" id="circle_sentence"></div></div>
+    </div>
+
+    <div class="divider" style="margin-top:8px"></div>
+    <div class="read-full-label">📰 内容选自今日外刊 <span style="font-weight:400;color:var(--t3);font-size:12px">· 考研题源</span></div>
+    <div class="article-card" onclick="showReadPage()">
+      <div class="ac-doc">📄</div>
+      <div class="ac-info">
+        <div class="name">How to stop procrastinating</div>
+        <div class="meta">如何戒掉拖延症</div>
+      </div>
+      <div class="ac-arrow">去看 &gt;</div>
+    </div>
+
+    <div style="padding:8px 20px 16px">
+      <div style="font-size:13px;color:var(--purple);font-weight:500;display:flex;align-items:center;gap:4px;cursor:pointer" onclick="showHistoryPage()">
+        <span>查看往期外刊</span>
+        <span style="font-size:11px">→</span>
+      </div>
+    </div>
+
+    <div style="height:56px"></div>
+  </div>
+
+  <!-- ====== 历史外刊列表页（时间轴样式） ====== -->
+  <div class="page" id="historyPage" style="display:none;background:var(--bg3)">
+    <div style="background:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:.5px solid var(--bd)">
+      <span style="font-size:22px;color:var(--t1);cursor:pointer" onclick="closeHistoryPage()">‹</span>
+      <span style="font-size:17px;font-weight:600;color:var(--t1)">往期外刊</span>
+    </div>
+    <div style="padding:20px 16px;position:relative">
+      <!-- 时间轴竖线 -->
+      <div style="position:absolute;left:27px;top:20px;bottom:20px;width:2px;background:linear-gradient(to bottom,#e0e0e0 0%,#e0e0e0 100%)"></div>
+
+      <!-- 2026-05-28 完成全部4项 -->
+      <div style="display:flex;align-items:flex-start;margin-bottom:24px;position:relative">
+        <div style="width:22px;height:22px;border-radius:50%;background:#4C7BF4;border:3px solid #fff;box-shadow:0 0 0 2px #4C7BF4;flex-shrink:0;margin-right:12px;position:relative;z-index:1;margin-top:2px"></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span style="font-size:13px;font-weight:600;color:var(--t1)">2026-05-28</span>
+            <span style="width:18px;height:18px;border-radius:50%;background:#38A169;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff">✓</span>
+          </div>
+          <div style="background:#fff;border-radius:12px;padding:14px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.04)" onclick="showReadPage()">
+            <div style="display:flex;gap:12px">
+              <div style="width:72px;height:72px;border-radius:8px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden">
+                <span style="font-size:28px;opacity:.6">📰</span>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+                  <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">社会</span>
+                  <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">考研同源</span>
+                </div>
+                <div style="font-size:15px;font-weight:600;color:var(--t1);line-height:1.4;margin-bottom:3px">How Many Days a Week?</div>
+                <div style="font-size:13px;color:var(--t2);line-height:1.3;margin-bottom:6px">一周有多少天？</div>
+                <div style="font-size:12px;color:var(--t3)">Psychology Today 今日心理学 | 557词 | 6min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2026-05-27 完成全部4项 -->
+      <div style="display:flex;align-items:flex-start;margin-bottom:24px;position:relative">
+        <div style="width:22px;height:22px;border-radius:50%;background:#4C7BF4;border:3px solid #fff;box-shadow:0 0 0 2px #4C7BF4;flex-shrink:0;margin-right:12px;position:relative;z-index:1;margin-top:2px"></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span style="font-size:13px;font-weight:600;color:var(--t1)">2026-05-27</span>
+            <span style="width:18px;height:18px;border-radius:50%;background:#38A169;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff">✓</span>
+          </div>
+          <div style="background:#fff;border-radius:12px;padding:14px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.04)" onclick="showReadPage()">
+            <div style="display:flex;gap:12px">
+              <div style="width:72px;height:72px;border-radius:8px;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden">
+                <span style="font-size:28px;opacity:.6">🌍</span>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+                  <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">社会</span>
+                  <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">考研同源</span>
+                </div>
+                <div style="font-size:15px;font-weight:600;color:var(--t1);line-height:1.4;margin-bottom:3px">Landing a First Job Is Hard</div>
+                <div style="font-size:13px;color:var(--t2);line-height:1.3;margin-bottom:6px">找到第一份工作很难</div>
+                <div style="font-size:12px;color:var(--t3)">Bloomberg 彭博周刊 | 469词 | 5min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2026-05-26 学了部分但未完成全部4项 -->
+      <div style="display:flex;align-items:flex-start;margin-bottom:24px;position:relative">
+        <div style="width:22px;height:22px;border-radius:50%;background:#4C7BF4;border:3px solid #fff;box-shadow:0 0 0 2px #4C7BF4;flex-shrink:0;margin-right:12px;position:relative;z-index:1;margin-top:2px"></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span style="font-size:13px;font-weight:600;color:var(--t1)">2026-05-26</span>
+          </div>
+          <div style="background:#fff;border-radius:12px;padding:14px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.04)" onclick="showReadPage()">
+            <div style="display:flex;gap:12px">
+              <div style="width:72px;height:72px;border-radius:8px;background:linear-gradient(135deg,#4facfe 0%,#00f2fe 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden">
+                <span style="font-size:28px;opacity:.6">🧠</span>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+                  <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">科学</span>
+                  <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">考研同源</span>
+                </div>
+                <div style="font-size:15px;font-weight:600;color:var(--t1);line-height:1.4;margin-bottom:3px">Can AI Replace Human Judgment?</div>
+                <div style="font-size:13px;color:var(--t2);line-height:1.3;margin-bottom:6px">AI 能取代人类判断吗</div>
+                <div style="font-size:12px;color:var(--t3)">Scientific American 科学美国人 | 535词 | 6min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div style="height:56px"></div>
+  </div>
+
+  <!-- ====== 阅读页 ====== -->
+  <div class="page" id="readPage" style="display:none;background:#fff">
+    <!-- 顶部导航 -->
+    <div style="padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:.5px solid var(--bd)">
+      <span style="font-size:18px;color:var(--t2);cursor:pointer" onclick="closeReadPage()">‹</span>
+      <span style="font-size:17px;font-weight:600;color:var(--t1)">外刊阅读</span>
+    </div>
+    <div style="padding:16px;overflow-y:auto;padding-bottom:72px">
+      <!-- 封面图 -->
+      <div style="width:100%;height:160px;border-radius:10px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+        <span style="font-size:48px;opacity:.6">📰</span>
+      </div>
+      <!-- 标签 -->
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">社会</span>
+        <span style="font-size:11px;color:var(--purple);background:rgba(83,74,183,0.08);padding:2px 8px;border-radius:4px">考研同源</span>
+      </div>
+      <!-- 标题 -->
+      <div style="font-size:18px;font-weight:700;color:var(--t1);line-height:1.4;margin-bottom:8px">How to Stop Procrastinating: The Science Behind Delay</div>
+      <!-- 词数/时长 -->
+      <div style="font-size:12px;color:var(--t3);margin-bottom:14px">385 词 · 约 6 分钟</div>
+      <!-- 导语 -->
+      <div style="font-size:14px;color:var(--t2);line-height:1.6;margin-bottom:16px;padding:12px;background:var(--bg3);border-radius:8px">拖延是人类最普遍的行为倾向之一。科学家发现，拖延并非懒惰，而是情绪调节的问题——通过回避不舒服的任务来获得短暂的心理缓解。</div>
+      <!-- 正文（按句拆分，支持音频高亮） -->
+      <div style="font-size:14px;color:var(--t1);line-height:1.8" id="articleBody">
+        <p style="margin-bottom:12px;text-indent:2em"><span class="sent-span" data-sent="0">Procrastination is one of the most common human tendencies.</span> <span class="sent-span" data-sent="1">Despite knowing that delaying tasks often leads to worse outcomes, many people find themselves unable to start until the deadline looms.</span> <span class="sent-span" data-sent="2">Researchers have found that the root cause is not laziness but rather an attempt to avoid negative emotions associated with the task.</span></p>
+        <p style="margin-bottom:12px;text-indent:2em"><span class="sent-span" data-sent="3">The psychological explanation is that procrastination provides temporary relief by avoiding the emotional discomfort of engaging in the tedious task.</span> <span class="sent-span" data-sent="4">However, this short-term escape typically results in increased stress and diminished performance over time.</span></p>
+        <p style="margin-bottom:12px;text-indent:2em"><span class="sent-span" data-sent="5">What makes the situation worse is that those who delay important tasks often find themselves trapped in a cycle of guilt and further avoidance.</span> <span class="sent-span" data-sent="6">Although the consequences of chronic procrastination are well documented, many people continue to put off tasks despite being fully aware of the negative outcomes.</span></p>
+      </div>
+
+      <!-- 学习任务区（轻量进度风格，与首页任务卡区分） -->
+      <div style="margin-top:20px;padding-top:16px;border-top:.5px solid var(--bd)">
+        <div style="font-size:13px;font-weight:500;color:var(--t3);margin-bottom:12px">今日学习进度</div>
+        <div style="background:var(--bg2);border-radius:10px;overflow:hidden" id="readTaskArea">
+        </div>
+      </div>
+    </div>
+    <!-- 底部音频控制条 -->
+    <div class="audio-bar" id="audioBar">
+      <div class="audio-progress"><div class="audio-progress-fill" id="audioProgressFill" style="width:0%"></div></div>
+      <div class="audio-controls">
+        <button class="ab-btn ab-prev" onclick="audioPrev()">◁</button>
+        <button class="ab-btn ab-play" id="audioPlayBtn" onclick="audioToggle()">▶</button>
+        <button class="ab-btn ab-next" onclick="audioNext()">▷</button>
+        <span class="ab-speed" id="audioSpeed" onclick="toggleSpeedPopup()">1.0x</span>
+        <div class="audio-speed-popup" id="audioSpeedPopup">
+          <div class="asp-item" data-speed="0" onclick="setAudioSpeed(0)">0.75x</div>
+          <div class="asp-item active" data-speed="1" onclick="setAudioSpeed(1)">1.0x</div>
+          <div class="asp-item" data-speed="2" onclick="setAudioSpeed(2)">1.25x</div>
+          <div class="asp-item" data-speed="3" onclick="setAudioSpeed(3)">1.5x</div>
+          <div class="asp-item" data-speed="4" onclick="setAudioSpeed(4)">2.0x</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 背单词页面（占位） ====== -->
+  <div class="page" id="vocabPage" style="display:none;background:var(--bg3)">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;color:var(--t3)">
+      <span style="font-size:40px;margin-bottom:12px">📝</span>
+      <span style="font-size:15px;font-weight:500">背单词</span>
+      <span style="font-size:13px;margin-top:4px;color:var(--t3)">保持原有页面不变</span>
+    </div>
+    <div style="height:56px"></div>
+  </div>
+
+  <!-- ====== 核心词汇详情 ====== -->
+  <div class="detail-page" id="detail-vocab">
+    <div class="detail-nav"><span class="back" onclick="goHome()">&lt;</span><span class="d-title">背单词</span></div>
+    <div class="detail-content">
+      <div style="font-size:12px;color:var(--t3);margin:12px 0 4px">今日词库 · 抽测 3 题</div>
+      <div class="card-swiper" id="vocabSwiper"></div>
+      <div class="card-nav" id="vocabNav">
+        <span class="nav-pos" id="vocabPos">1/8</span>
+        <button class="nav-btn nav-next" id="vocabNext" onclick="nextCard('vocab')" style="display:none">下一词 →</button>
+        <span class="nav-done" id="vocabDone" style="display:none">✅ 全部完成</span>
+      </div>
+    </div>
+    <div class="detail-bottom">
+      <div class="divider"></div>
+      <div class="read-full-label">📰 内容选自今日外刊</div>
+      <div class="article-card" onclick="showReadPage()">
+        <div class="left"><div class="name">How to stop procrastinating</div><div class="meta">如何戒掉拖延症</div></div>
+        <div class="arrow">&gt;</div>
+      </div>
+      <div class="bottom-info">
+        <div class="bi-row"><span class="bi-label">🔗</span><span class="bi-text">2014 年阅读 Text2 考过 prone to；2021 年阅读 Text3 考过 chronic</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 同义替换详情 ====== -->
+  <div class="detail-page" id="detail-swap">
+    <div class="detail-nav"><span class="back" onclick="goHome()">&lt;</span><span class="d-title">同义替换</span></div>
+    <div class="detail-content">
+      <div class="card-swiper" id="swapSwiper"></div>
+      <div class="card-nav" id="swapNav">
+        <span class="nav-pos" id="swapPos">1/5</span>
+        <button class="nav-btn nav-next" id="swapNext" onclick="nextCard('swap')" style="display:none">下一题 →</button>
+        <span class="nav-done" id="swapDone" style="display:none">✅ 全部完成</span>
+      </div>
+    </div>
+    <div class="detail-bottom">
+      <div class="divider"></div>
+      <div class="read-full-label">📰 内容选自今日外刊</div>
+      <div class="article-card" onclick="showReadPage()">
+        <div class="left"><div class="name">How to stop procrastinating</div><div class="meta">如何戒掉拖延症</div></div>
+        <div class="arrow">&gt;</div>
+      </div>
+      <div class="bottom-info">
+        <div class="bi-row"><span class="bi-label">🔗</span><span class="bi-text">2014 年阅读 Text2 考过 prone to；2021 年阅读 Text3 考过 chronic</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 短语积累详情 ====== -->
+  <div class="detail-page" id="detail-phrase">
+    <div class="detail-nav"><span class="back" onclick="goHome()">&lt;</span><span class="d-title">短语积累</span></div>
+    <div class="detail-content">
+      <div class="card-swiper" id="phraseSwiper"></div>
+      <div class="card-nav" id="phraseNav">
+        <span class="nav-pos" id="phrasePos">1/3</span>
+        <button class="nav-btn nav-next" id="phraseNext" onclick="nextCard('phrase')" style="display:none">下一题 →</button>
+        <span class="nav-done" id="phraseDone" style="display:none">✅ 全部完成</span>
+      </div>
+    </div>
+    <div class="detail-bottom">
+      <div class="divider"></div>
+      <div class="read-full-label">📰 内容选自今日外刊</div>
+      <div class="article-card" onclick="showReadPage()">
+        <div class="left"><div class="name">How to stop procrastinating</div><div class="meta">如何戒掉拖延症</div></div>
+        <div class="arrow">&gt;</div>
+      </div>
+      <div class="bottom-info">
+        <div class="bi-row"><span class="bi-label">🔗</span><span class="bi-text">2014 年阅读 Text2 考过 prone to；2021 年阅读 Text3 考过 chronic</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 长难句详情 ====== -->
+  <div class="detail-page" id="detail-sentence">
+    <div class="detail-nav"><span class="back" onclick="goHome()">&lt;</span><span class="d-title">长难句</span></div>
+    <div class="detail-content">
+      <div class="sentence-box">
+        <div class="sentence-en">The psychological explanation is that procrastination provides temporary relief by avoiding the emotional discomfort of engaging in the tedious task.</div>
+        <div>
+          <button class="sentence-toggle toggle-main" onclick="toggleLayer('layerMain','sentToggle')" id="sentToggle">看主干</button>
+          <button class="sentence-toggle toggle-mod" onclick="toggleLayer('layerMod','modToggle')" id="modToggle" style="display:none">看修饰</button>
+          <button class="sentence-toggle toggle-trans" onclick="toggleLayer('layerTrans','transToggle')" id="transToggle" style="display:none">看译文</button>
+        </div>
+        <div class="sentence-layer layer-main" id="layerMain">
+          <div class="layer-label">句子主干</div>
+          <div class="layer-text">主句：The psychological explanation is [that...]<br>表语从句：that procrastination provides temporary relief</div>
+        </div>
+        <div class="sentence-layer layer-mod" id="layerMod">
+          <div class="layer-label">修饰成分</div>
+          <div class="layer-text">方式状语：by avoiding the emotional discomfort<br>后置定语（修饰 discomfort）：of engaging in the tedious task</div>
+        </div>
+        <div class="sentence-layer layer-trans" id="layerTrans">
+          <div class="layer-label">中文译文</div>
+          <div class="layer-text">心理学上的解释是，拖延通过回避从事枯燥任务时产生的情绪不适，从而提供了暂时的心理缓解。</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-bottom">
+      <div class="divider"></div>
+      <div class="read-full-label">📰 内容选自今日外刊</div>
+      <div class="article-card" onclick="showReadPage()">
+        <div class="left"><div class="name">How to stop procrastinating</div><div class="meta">如何戒掉拖延症</div></div>
+        <div class="arrow">&gt;</div>
+      </div>
+      <div class="bottom-info">
+        <div class="bi-row"><span class="bi-label">🔗</span><span class="bi-text">2014 年阅读 Text2 考过 prone to；2021 年阅读 Text3 考过 chronic</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 我的页面 ====== -->
+  <div class="page" id="profilePage" style="display:none;background:var(--bg3)">
+    <!-- 顶部用户信息卡片 -->
+    <div style="background:#fff;margin:0;padding:20px 16px 16px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div style="width:52px;height:52px;border-radius:50%;background:#e8e7e3;overflow:hidden;flex-shrink:0">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=user" style="width:100%;height:100%;object-fit:cover" alt="avatar">
+        </div>
+        <div style="flex:1">
+          <div style="font-size:17px;font-weight:600;color:var(--t1)">qwerasdf2345</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="font-size:20px;color:var(--t2)">⋯</span>
+          <span style="font-size:20px;color:var(--t2)">⚙</span>
+        </div>
+      </div>
+      <!-- 数据入口行（类似扇贝） -->
+      <div style="display:flex;border-top:.5px solid var(--bd);padding-top:14px">
+        <div style="flex:1;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--t1)">5<span style="font-size:12px;font-weight:400">天</span></div>
+          <div style="font-size:12px;color:var(--t3);margin-top:2px">累计打卡</div>
+        </div>
+        <div style="width:.5px;background:var(--bd);margin:0 4px"></div>
+        <div style="flex:1;text-align:center;cursor:pointer" onclick="showHistoryPage()">
+          <div style="font-size:22px;font-weight:700;color:var(--t1)">7<span style="font-size:12px;font-weight:400">篇</span></div>
+          <div style="font-size:12px;color:var(--t3);margin-top:2px">已读外刊</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 已学内容 -->
+    <div style="background:#fff;margin:10px 16px 0;border-radius:12px;padding:16px 12px">
+      <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:14px;padding-left:4px">我的学习</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <div style="text-align:center;cursor:pointer;padding:8px 0;border-radius:10px" onclick="showLearnList('vocab')">
+          <div style="width:40px;height:40px;border-radius:10px;background:#F0F5FF;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:20px">📦</div>
+          <div style="font-size:12px;color:var(--t2);font-weight:500">单词</div>
+        </div>
+        <div style="text-align:center;cursor:pointer;padding:8px 0;border-radius:10px" onclick="showLearnList('swap')">
+          <div style="width:40px;height:40px;border-radius:10px;background:#FFF5F0;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:20px">🔄</div>
+          <div style="font-size:12px;color:var(--t2);font-weight:500">同义替换</div>
+        </div>
+        <div style="text-align:center;cursor:pointer;padding:8px 0;border-radius:10px" onclick="showLearnList('phrase')">
+          <div style="width:40px;height:40px;border-radius:10px;background:#F0FFF4;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:20px">💬</div>
+          <div style="font-size:12px;color:var(--t2);font-weight:500">常考短语</div>
+        </div>
+        <div style="text-align:center;cursor:pointer;padding:8px 0;border-radius:10px" onclick="showLearnList('sentence')">
+          <div style="width:40px;height:40px;border-radius:10px;background:#F5F0FF;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:20px">📐</div>
+          <div style="font-size:12px;color:var(--t2);font-weight:500">长难句</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 打卡挑战 -->
+    <div style="background:#fff;margin:10px 16px 0;border-radius:12px;padding:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="background:#FF6B6B;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px">打卡挑战</span>
+        <span style="font-size:15px;font-weight:600;color:var(--t1)">累计打卡领实体书</span>
+      </div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:12px">累计打卡21天，解锁《考研词汇926》奖励</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:14px">🔥</span>
+          <span style="font-size:14px;color:#E8683A;font-weight:500">已打卡5天</span>
+        </div>
+        <span style="font-size:13px;color:var(--t3)">目标21天</span>
+      </div>
+      <div style="height:6px;background:#F0F0F0;border-radius:3px;overflow:hidden">
+        <div style="width:24%;height:100%;background:linear-gradient(90deg,#FF6B6B,#FF8E53);border-radius:3px"></div>
+      </div>
+    </div>
+
+    <!-- 邀请有礼 -->
+    <div style="background:#fff;margin:10px 16px 0;border-radius:12px;padding:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="background:#9F7AEA;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px">邀请有礼</span>
+        <span style="font-size:15px;font-weight:600;color:var(--t1)">1v1规划&限定礼盒</span>
+      </div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:12px">邀3位新同学，得《有志者事竟橙》礼盒</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:14px">👥</span>
+          <span style="font-size:14px;color:#9F7AEA;font-weight:500">好友助力中0/3</span>
+        </div>
+        <span style="background:#9F7AEA;color:#fff;font-size:13px;font-weight:500;padding:6px 14px;border-radius:16px">去邀请</span>
+      </div>
+    </div>
+
+    <!-- 学习说明 -->
+    <div style="background:#fff;margin:10px 16px 0;border-radius:12px;padding:14px 16px;cursor:pointer" onclick="showIntro()">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">📖</span>
+        <span style="font-size:14px;font-weight:500;color:var(--t1)">学习说明</span>
+        <span style="font-size:12px;color:var(--t3);margin-left:4px">了解学习路径和收获</span>
+        <span style="margin-left:auto;font-size:13px;color:var(--t3)">›</span>
+      </div>
+    </div>
+
+    <!-- 我的足迹 -->
+    <div style="background:#fff;margin:10px 16px 0;border-radius:12px;padding:16px">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+        <span style="font-size:16px">📍</span>
+        <span style="font-size:15px;font-weight:600;color:var(--t1)">我的足迹</span>
+      </div>
+      <div style="font-size:12px;color:var(--t3);margin-bottom:12px">每天完成全部学习任务，即为打卡成功</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:16px">
+        <span style="font-size:18px;color:var(--t3);cursor:pointer">&lt;</span>
+        <span style="font-size:15px;font-weight:600;color:var(--t1)">2026年5月</span>
+        <span style="font-size:18px;color:var(--t3);cursor:pointer">&gt;</span>
+      </div>
+      <!-- 日历占位 -->
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;color:var(--t3)">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div style="margin-top:4px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px">
+        <div style="padding:6px;color:var(--t3)"></div>
+        <div style="padding:6px;color:var(--t3)"></div>
+        <div style="padding:6px;color:var(--t3)"></div>
+        <div style="padding:6px;color:var(--t3)"></div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">1</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">2</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">3</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">4</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">5</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">6</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">7</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">8</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">9</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">10</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">11</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">12</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">13</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">14</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">15</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">16</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">17</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">18</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">19</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">20</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">21</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">22</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">23</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">24</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">25</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">26</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">27</div>
+        <div style="padding:6px;color:var(--t1);font-weight:500">28</div>
+        <div style="padding:6px;color:var(--t3)">29</div>
+        <div style="padding:6px;color:var(--t3)">30</div>
+        <div style="padding:6px;color:var(--t3)">31</div>
+      </div>
+    </div>
+
+    <div style="height:56px"></div>
+  </div>
+
+  <!-- ====== 已学同义替换列表 ====== -->
+  <div class="page" id="learnSwapPage" style="display:none;background:var(--bg3)">
+    <div style="background:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px;color:var(--t2);cursor:pointer" onclick="backToProfile()">‹</span>
+      <span style="font-size:17px;font-weight:600;color:var(--t1)">已学同义替换</span>
+      <span style="margin-left:auto;font-size:13px;color:var(--t3)">共 23 组</span>
+    </div>
+    <div style="padding:0 16px">
+      <!-- 5月28日 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px">
+        <span style="font-size:12px;color:var(--t3);font-weight:500">5月28日</span>
+        <span style="font-size:11px;color:var(--purple);cursor:pointer" onclick="showReadPage()">How to Stop Procrastinating ›</span>
+      </div>
+      <div style="background:#fff;border-radius:10px;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">prone to</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">likely to</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">倾向于，易于……的</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">chronic</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">long-lasting</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">慢性的，长期的</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">alleviate</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">ease</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">缓解，减轻</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">deteriorate</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">worsen</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">恶化，变坏</div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">substantial</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">considerable</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">大量的，重要的</div>
+        </div>
+      </div>
+      <!-- 5月27日 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px">
+        <span style="font-size:12px;color:var(--t3);font-weight:500">5月27日</span>
+        <span style="font-size:11px;color:var(--purple);cursor:pointer" onclick="showReadPage()">Landing a First Job Is Hard ›</span>
+      </div>
+      <div style="background:#fff;border-radius:10px;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">irrational</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">unreasonable</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">非理性的，不合理的</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">reluctant</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">unwilling</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">不情愿的，勉强的</div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">inevitable</span>
+            <span style="font-size:13px;color:var(--purple)">→</span>
+            <span style="font-size:15px;font-weight:600;color:var(--t1)">unavoidable</span>
+          </div>
+          <div style="font-size:12px;color:var(--t3)">不可避免的</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:56px"></div>
+  </div>
+
+  <!-- ====== 已学常考短语列表 ====== -->
+  <div class="page" id="learnPhrasePage" style="display:none;background:var(--bg3)">
+    <div style="background:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px;color:var(--t2);cursor:pointer" onclick="backToProfile()">‹</span>
+      <span style="font-size:17px;font-weight:600;color:var(--t1)">已学常考短语</span>
+      <span style="margin-left:auto;font-size:13px;color:var(--t3)">共 18 个</span>
+    </div>
+    <div style="padding:0 16px">
+      <!-- 5月28日 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px">
+        <span style="font-size:12px;color:var(--t3);font-weight:500">5月28日</span>
+        <span style="font-size:11px;color:var(--purple);cursor:pointer" onclick="showReadPage()">How to Stop Procrastinating ›</span>
+      </div>
+      <div style="background:#fff;border-radius:10px;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">be prone to</div>
+          <div style="font-size:13px;color:var(--t2)">易于……的，有……倾向的</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">result in</div>
+          <div style="font-size:13px;color:var(--t2)">导致，造成</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">cope with</div>
+          <div style="font-size:13px;color:var(--t2)">应对，处理</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">account for</div>
+          <div style="font-size:13px;color:var(--t2)">解释，占……比例</div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">attribute to</div>
+          <div style="font-size:13px;color:var(--t2)">归因于</div>
+        </div>
+      </div>
+      <!-- 5月27日 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px">
+        <span style="font-size:12px;color:var(--t3);font-weight:500">5月27日</span>
+        <span style="font-size:11px;color:var(--purple);cursor:pointer" onclick="showReadPage()">Landing a First Job Is Hard ›</span>
+      </div>
+      <div style="background:#fff;border-radius:10px;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">in terms of</div>
+          <div style="font-size:13px;color:var(--t2)">在……方面，就……而言</div>
+        </div>
+        <div style="padding:14px 16px;border-bottom:.5px solid var(--bd)">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">bring about</div>
+          <div style="font-size:13px;color:var(--t2)">引起，导致</div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px">give rise to</div>
+          <div style="font-size:13px;color:var(--t2)">引起，导致</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:56px"></div>
+  </div>
+
+  <!-- ====== 已学长难句列表 ====== -->
+  <div class="page" id="learnSentencePage" style="display:none;background:var(--bg3)">
+    <div style="background:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px;color:var(--t2);cursor:pointer" onclick="backToProfile()">‹</span>
+      <span style="font-size:17px;font-weight:600;color:var(--t1)">已学长难句</span>
+      <span style="margin-left:auto;font-size:13px;color:var(--t3)">共 12 句</span>
+    </div>
+    <div style="padding:0 16px">
+      <!-- 5月28日 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px">
+        <span style="font-size:12px;color:var(--t3);font-weight:500">5月28日</span>
+        <span style="font-size:11px;color:var(--purple);cursor:pointer" onclick="showReadPage()">How to Stop Procrastinating ›</span>
+      </div>
+
+      <!-- 长难句卡片 1 -->
+      <div class="sc-card" onclick="toggleSentence(this)" style="background:#fff;border-radius:10px;margin-bottom:8px;overflow:hidden;cursor:pointer">
+        <div style="padding:14px 16px">
+          <div style="font-size:13px;color:var(--t1);line-height:1.6;margin-bottom:6px">The psychological explanation is that procrastination provides temporary relief by avoiding the emotional discomfort of engaging in the tedious task.</div>
+          <div style="font-size:12px;color:var(--t3);line-height:1.4;margin-bottom:8px">心理学上的解释是，拖延通过回避从事枯燥任务时产生的情绪不适，从而提供了暂时的心理缓解。</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end">
+            <span class="sc-toggle-icon" style="font-size:12px;color:var(--t3)">结构拆解 ›</span>
+          </div>
+        </div>
+        <div class="sc-detail" style="display:none;border-top:.5px solid var(--bd);padding:12px 16px;background:#FAFAFA">
+          <div style="font-size:12px;color:var(--t2);line-height:1.8">
+            <div style="margin-bottom:6px"><span style="color:#534AB7;font-weight:600">【主句】</span> The psychological explanation is that …</div>
+            <div style="margin-bottom:6px"><span style="color:#E8683A;font-weight:600">【表语从句】</span> that procrastination provides temporary relief</div>
+            <div style="margin-bottom:6px"><span style="color:#38A169;font-weight:600">【方式状语】</span> by avoiding the emotional discomfort（介词短语作方式状语）</div>
+            <div><span style="color:#4C7BF4;font-weight:600">【后置定语】</span> of engaging in the tedious task（修饰 discomfort）</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 长难句卡片 2 -->
+      <div class="sc-card" onclick="toggleSentence(this)" style="background:#fff;border-radius:10px;margin-bottom:8px;overflow:hidden;cursor:pointer">
+        <div style="padding:14px 16px">
+          <div style="font-size:13px;color:var(--t1);line-height:1.6;margin-bottom:6px">Researchers have found that individuals who tend to procrastinate are more likely to experience chronic stress, which can lead to a range of health problems.</div>
+          <div style="font-size:12px;color:var(--t3);line-height:1.4;margin-bottom:8px">研究人员发现，倾向于拖延的人更容易经历慢性压力，这可能导致一系列健康问题。</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end">
+            <span class="sc-toggle-icon" style="font-size:12px;color:var(--t3)">结构拆解 ›</span>
+          </div>
+        </div>
+        <div class="sc-detail" style="display:none;border-top:.5px solid var(--bd);padding:12px 16px;background:#FAFAFA">
+          <div style="font-size:12px;color:var(--t2);line-height:1.8">
+            <div style="margin-bottom:6px"><span style="color:#534AB7;font-weight:600">【主句】</span> Researchers have found that …</div>
+            <div style="margin-bottom:6px"><span style="color:#E8683A;font-weight:600">【宾语从句】</span> that individuals … are more likely to experience chronic stress</div>
+            <div style="margin-bottom:6px"><span style="color:#38A169;font-weight:600">【限定性定语从句】</span> who tend to procrastinate（修饰 individuals）</div>
+            <div><span style="color:#4C7BF4;font-weight:600">【非限制性定语从句】</span> which can lead to a range of health problems（补充说明 stress）</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 长难句卡片 3 -->
+      <div class="sc-card" onclick="toggleSentence(this)" style="background:#fff;border-radius:10px;margin-bottom:8px;overflow:hidden;cursor:pointer">
+        <div style="padding:14px 16px">
+          <div style="font-size:13px;color:var(--t1);line-height:1.6;margin-bottom:6px">What makes the situation worse is that those who delay important tasks often find themselves trapped in a cycle of guilt and further avoidance.</div>
+          <div style="font-size:12px;color:var(--t3);line-height:1.4;margin-bottom:8px">让情况更糟的是，那些推迟重要任务的人往往发现自己陷入了内疚和进一步逃避的循环中。</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end">
+            <span class="sc-toggle-icon" style="font-size:12px;color:var(--t3)">结构拆解 ›</span>
+          </div>
+        </div>
+        <div class="sc-detail" style="display:none;border-top:.5px solid var(--bd);padding:12px 16px;background:#FAFAFA">
+          <div style="font-size:12px;color:var(--t2);line-height:1.8">
+            <div style="margin-bottom:6px"><span style="color:#534AB7;font-weight:600">【主句】</span> What makes the situation worse is that those … trapped in a cycle</div>
+            <div style="margin-bottom:6px"><span style="color:#E8683A;font-weight:600">【主语从句】</span> What makes the situation worse（充当主语）</div>
+            <div style="margin-bottom:6px"><span style="color:#38A169;font-weight:600">【表语从句】</span> is that those … trapped in a cycle</div>
+            <div><span style="color:#4C7BF4;font-weight:600">【限定性定语从句】</span> who delay important tasks（修饰 those）</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5月27日 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px">
+        <span style="font-size:12px;color:var(--t3);font-weight:500">5月27日</span>
+        <span style="font-size:11px;color:var(--purple);cursor:pointer" onclick="showReadPage()">Landing a First Job Is Hard ›</span>
+      </div>
+
+      <!-- 长难句卡片 4 -->
+      <div class="sc-card" onclick="toggleSentence(this)" style="background:#fff;border-radius:10px;margin-bottom:8px;overflow:hidden;cursor:pointer">
+        <div style="padding:14px 16px">
+          <div style="font-size:13px;color:var(--t1);line-height:1.6;margin-bottom:6px">Although the consequences of chronic procrastination are well documented, many people continue to put off tasks despite being fully aware of the negative outcomes.</div>
+          <div style="font-size:12px;color:var(--t3);line-height:1.4;margin-bottom:8px">尽管慢性拖延的后果已有充分记录，许多人仍然继续推迟任务，尽管他们完全意识到了负面后果。</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end">
+            <span class="sc-toggle-icon" style="font-size:12px;color:var(--t3)">结构拆解 ›</span>
+          </div>
+        </div>
+        <div class="sc-detail" style="display:none;border-top:.5px solid var(--bd);padding:12px 16px;background:#FAFAFA">
+          <div style="font-size:12px;color:var(--t2);line-height:1.8">
+            <div style="margin-bottom:6px"><span style="color:#534AB7;font-weight:600">【主句】</span> many people continue to put off tasks</div>
+            <div style="margin-bottom:6px"><span style="color:#E8683A;font-weight:600">【让步状语从句】</span> Although the consequences … are well documented</div>
+            <div><span style="color:#38A169;font-weight:600">【分词作状语】</span> despite being fully aware of the negative outcomes（让步意味，修饰主句）</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 长难句卡片 5 -->
+      <div class="sc-card" onclick="toggleSentence(this)" style="background:#fff;border-radius:10px;margin-bottom:8px;overflow:hidden;cursor:pointer">
+        <div style="padding:14px 16px">
+          <div style="font-size:13px;color:var(--t1);line-height:1.6;margin-bottom:6px">It is not uncommon for students who have been studying for months to feel overwhelmed by the sheer volume of material they are expected to master before the examination.</div>
+          <div style="font-size:12px;color:var(--t3);line-height:1.4;margin-bottom:8px">学了数月的学生对考前需要掌握的海量材料感到不堪重负，这并不罕见。</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end">
+            <span class="sc-toggle-icon" style="font-size:12px;color:var(--t3)">结构拆解 ›</span>
+          </div>
+        </div>
+        <div class="sc-detail" style="display:none;border-top:.5px solid var(--bd);padding:12px 16px;background:#FAFAFA">
+          <div style="font-size:12px;color:var(--t2);line-height:1.8">
+            <div style="margin-bottom:6px"><span style="color:#534AB7;font-weight:600">【主句】</span> It is not uncommon for … to feel overwhelmed（It 作形式主语，真正主语为不定式）</div>
+            <div style="margin-bottom:6px"><span style="color:#E8683A;font-weight:600">【定语从句】</span> who have been studying for months（修饰 students）</div>
+            <div style="margin-bottom:6px"><span style="color:#38A169;font-weight:600">【省略that的定语从句】</span> (that) they are expected to master（修饰 material）</div>
+            <div><span style="color:#4C7BF4;font-weight:600">【状语】</span> before the examination（时间状语）</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div style="height:56px"></div>
+  </div>
+
+</div>
+
+<script>
+// ====== 数据 ======
+var vocabData = [
+  {word:"procrastination",phonetic:"/prəˌkræstɪˈneɪʃn/",opts:{A:"拖延",B:"优先",C:"完成",D:"规划"},ans:"A",exp:"procrastination 意为拖延、拖延行为，词根 cras 来自拉丁语明天，pro- 表示向前（把事推到明天）。"},
+  {word:"irrational",phonetic:"/ɪˈræʃənl/",opts:{A:"理性的",B:"非理性的",C:"激进的",D:"激情的"},ans:"B",exp:"irrational 由 ir-（否定前缀）+ rational（理性的）构成，意为非理性的、不合理的。"},
+  {word:"prone",phonetic:"/prəʊn/",opts:{A:"骄傲的",B:"倾向于……的",C:"被动的",D:"准备好的"},ans:"B",exp:"prone 意为倾向于……的、易于……的，常接 to，如 be prone to procrastination（容易拖延）。"}
+];
+
+var swapData = [
+  {orig:"substantial beneficial effects",opts:{"A":"considerable significant positive effects","B":"slight negative impacts","C":"temporary minor changes","D":"questionable major results"},ans:"A",exp:"substantial = considerable/significant（大量的、显著的），beneficial = positive（有益的）。中文：显著的积极效果。"},
+  {orig:"overcome the problem",opts:{"A":"address the issue","B":"create the problem","C":"ignore the issue","D":"worsen the problem"},ans:"A",exp:"overcome = address/tackle/resolve（解决、克服）。中文：解决问题。address 在考研阅读中常作为处理、解决之意出现。"},
+  {orig:"trigger",opts:{"A":"provoke / give rise to","B":"prevent / stop","C":"reduce / lessen","D":"delay / postpone"},ans:"A",exp:"trigger = provoke/give rise to/set off（引发、触发）。中文：引发、触发。"},
+  {orig:"negative consequences",opts:{"A":"adverse outcomes / detrimental effects","B":"positive results / beneficial impacts","C":"neutral findings / mixed results","D":"immediate benefits / short-term gains"},ans:"A",exp:"negative = adverse/detrimental（负面的、有害的），consequences = outcomes/effects（后果、影响）。中文：负面后果。"},
+  {orig:"be inclined to",opts:{"A":"tend to / be disposed to","B":"refuse to / be unwilling to","C":"be forced to / be compelled to","D":"be eager to / be keen to"},ans:"A",exp:"be inclined to = tend to/be disposed to/be apt to（倾向于）。中文：倾向于。"}
+];
+
+var phraseData = [
+  {phrase:"fall prey to",opts:{"A":"成为……的牺牲品","B":"向……祈祷","C":"捕食……","D":"超越……"},ans:"A",exp:"fall prey to 是固定搭配，意为成为……的牺牲品、深受……之害。prey 本义为猎物，此处引申为被……所困。"},
+  {phrase:"vicious cycle",opts:{"A":"良性循环","B":"恶性循环","C":"快速循环","D":"无限循环"},ans:"B",exp:"vicious cycle 意为恶性循环，vicious 在此不表示邪恶的而表示恶性的、严重的。反义词为 virtuous cycle（良性循环）。"},
+  {phrase:"be prone to",opts:{"A":"容易……、倾向于……","B":"反对……、抵制……","C":"擅长……、精通……","D":"习惯于……、适应……"},ans:"A",exp:"be prone to 意为容易……、倾向于……，常接名词或动名词，尤指不好的倾向，如 be prone to errors。"}
+];
+
+// ====== 任务状态 ======
+var taskOrder = ['vocab','swap','phrase','sentence'];
+var taskNames = {vocab:'背单词', swap:'同义替换', phrase:'短语积累', sentence:'长难句'};
+var taskCounts = {vocab:3, swap:5, phrase:3, sentence:1};
+var doneSet = {};
+
+// ====== 翻页卡片引擎 ======
+var cardState = {};
+
+function initCards(type) {
+  var data = type === 'vocab' ? vocabData : type === 'swap' ? swapData : phraseData;
+  cardState[type] = {idx:0, total:data.length, answered:{}};
+  renderCard(type);
+}
+
+function renderCard(type) {
+  var data = type === 'vocab' ? vocabData : type === 'swap' ? swapData : phraseData;
+  var st = cardState[type];
+  var item = data[st.idx];
+  var swiper = document.getElementById(type + 'Swiper');
+  var posEl = document.getElementById(type + 'Pos');
+  var nextBtn = document.getElementById(type + 'Next');
+  var doneEl = document.getElementById(type + 'Done');
+
+  posEl.textContent = (st.idx + 1) + '/' + st.total;
+
+  var html = '<div class="card-page active" id="' + type + 'Page' + st.idx + '">';
+
+  if (type === 'vocab') {
+    html += '<div class="vocab-card">';
+    html += '<div class="vc-word">' + item.word + '</div>';
+    html += '<div class="vc-phonetic">' + item.phonetic + '</div>';
+    html += renderOptions(type, st.idx, item);
+    html += renderAnswer(type, st.idx, item);
+    html += '</div>';
+  } else if (type === 'swap') {
+    html += '<div class="swap-card">';
+    html += '<div class="sc-original">' + item.orig + '<br>最接近的同义替换是？</div>';
+    html += renderOptions(type, st.idx, item);
+    html += renderAnswer(type, st.idx, item);
+    html += '</div>';
+  } else if (type === 'phrase') {
+    html += '<div class="phrase-card-fp">';
+    html += '<div class="pc-phrase">' + item.phrase + '</div>';
+    html += renderOptions(type, st.idx, item);
+    html += renderAnswer(type, st.idx, item);
+    html += '</div>';
+  }
+
+  html += '</div>';
+  swiper.innerHTML = html;
+
+  if (st.answered[st.idx]) {
+    nextBtn.style.display = 'inline-block';
+    if (st.idx >= st.total - 1) {
+      nextBtn.style.display = 'none';
+      doneEl.style.display = 'inline';
+    }
+  } else {
+    nextBtn.style.display = 'none';
+    doneEl.style.display = 'none';
+  }
+}
+
+function renderOptions(type, idx, item) {
+  var h = '';
+  var letters = ['A','B','C','D'];
+  for (var i = 0; i < letters.length; i++) {
+    var l = letters[i];
+    var corr = l === item.ans ? 'true' : 'false';
+    h += '<div class="option" onclick="selectCardOpt(this,\'' + type + '\',' + idx + ',\'' + l + '\')" data-correct="' + corr + '">' + l + '. ' + item.opts[l] + '</div>';
+  }
+  return h;
+}
+
+function renderAnswer(type, idx, item) {
+  return '<div class="answer-box" id="' + type + 'A' + idx + '">' +
+    '<div class="ab-title">正确答案：' + item.ans + '</div>' +
+    '<div class="ab-text">' + item.exp + '</div></div>';
+}
+
+// ====== 选项交互 ======
+function selectCardOpt(el, type, idx, letter) {
+  var page = document.getElementById(type + 'Page' + idx);
+  if (!page) return;
+  if (cardState[type].answered[idx]) return;
+
+  page.querySelectorAll('.option').forEach(function(o) { o.classList.remove('selected'); });
+  el.classList.add('selected');
+
+  var isCorrect = el.getAttribute('data-correct') === 'true';
+  page.querySelectorAll('.option').forEach(function(o) {
+    o.style.pointerEvents = 'none';
+    if (o.getAttribute('data-correct') === 'true') {
+      o.classList.add('correct');
+    }
+  });
+  if (!isCorrect) {
+    el.classList.add('wrong');
+  }
+  var ab = document.getElementById(type + 'A' + idx);
+  if (ab) ab.classList.add('show');
+
+  cardState[type].answered[idx] = true;
+
+  var nextBtn = document.getElementById(type + 'Next');
+  var doneEl = document.getElementById(type + 'Done');
+  if (idx >= cardState[type].total - 1) {
+    doneEl.style.display = 'inline';
+    // 模块完成：弹出完成卡片
+    markTaskDone(type);
+    showModuleDone(type);
+  } else {
+    nextBtn.style.display = 'inline-block';
+  }
+}
+
+function nextCard(type) {
+  var st = cardState[type];
+  st.idx++;
+  if (st.idx >= st.total) { st.idx = st.total - 1; return; }
+  renderCard(type);
+}
+
+// ====== 长难句分层 ======
+function toggleLayer(layerId, toggleId) {
+  var layer = document.getElementById(layerId);
+  var toggle = document.getElementById(toggleId);
+  if (!layer || !toggle) return;
+
+  var wasHidden = !layer.classList.contains('show');
+  layer.classList.toggle('show');
+
+  if (wasHidden) {
+    if (layerId === 'layerMain') {
+      document.getElementById('modToggle').style.display = 'inline-block';
+      toggle.textContent = '收起主干';
+    } else if (layerId === 'layerMod') {
+      document.getElementById('transToggle').style.display = 'inline-block';
+      toggle.textContent = '收起修饰';
+    } else if (layerId === 'layerTrans') {
+      toggle.textContent = '收起译文';
+      markTaskDone('sentence');
+      showModuleDone('sentence');
+    }
+  } else {
+    if (layerId === 'layerMain') toggle.textContent = '看主干';
+    else if (layerId === 'layerMod') toggle.textContent = '看修饰';
+    else if (layerId === 'layerTrans') toggle.textContent = '看译文';
+  }
+}
+
+// ====== 任务完成标记 ======
+function markTaskDone(id) {
+  if (doneSet[id]) return;
+  doneSet[id] = true;
+  var circle = document.getElementById('circle_' + id);
+  if (circle) {
+    circle.classList.remove('done-no');
+    circle.classList.add('done-yes');
+    circle.textContent = '✓';
+  }
+  var card = document.getElementById('taskCard_' + id);
+  if (card) card.classList.add('completed');
+}
+
+function getNextUndone(currentId) {
+  var idx = taskOrder.indexOf(currentId);
+  // 先往后找
+  for (var i = idx + 1; i < taskOrder.length; i++) {
+    if (!doneSet[taskOrder[i]]) return taskOrder[i];
+  }
+  // 再从头找（循环）
+  for (var j = 0; j < idx; j++) {
+    if (!doneSet[taskOrder[j]]) return taskOrder[j];
+  }
+  return null;
+}
+
+function getFirstUndone() {
+  for (var i = 0; i < taskOrder.length; i++) {
+    if (!doneSet[taskOrder[i]]) return taskOrder[i];
+  }
+  return null;
+}
+
+// ====== 模块完成弹窗（含继续按钮） ======
+var currentDoneType = null;
+var moduleDoneShown = {}; // 防重入：记录已弹过完成弹窗的类型
+
+function showModuleDone(type) {
+  // 防重入
+  if (moduleDoneShown[type]) return;
+  moduleDoneShown[type] = true;
+  currentDoneType = type;
+  var names = {vocab:'背单词', swap:'同义替换', phrase:'短语积累', sentence:'长难句'};
+  var card = document.getElementById('moduleDoneCard');
+  var subEl = document.getElementById('mdcSub');
+  document.getElementById('mdcTitle').textContent = names[type] + ' 完成！';
+  subEl.style.display = 'none';
+
+  var nextTask = getNextUndone(type);
+  var btnEl = document.getElementById('mdcBtn');
+  var backEl = document.querySelector('.mdc-back');
+  if (nextTask) {
+    // 还有未完成任务
+    btnEl.textContent = '继续 ' + taskNames[nextTask] + ' →';
+    backEl.style.display = 'block';
+    backEl.textContent = '返回首页';
+  } else {
+    // 全部完成
+    document.getElementById('mdcTitle').textContent = '🎉 太棒了！今日全部完成！';
+    subEl.style.display = 'none';
+    btnEl.textContent = '返回';
+    backEl.style.display = 'none';
+  }
+  btnEl.style.display = 'block';
+  card.classList.add('show');
+}
+
+function countUndone() {
+  var c = 0;
+  taskOrder.forEach(function(id) { if (!doneSet[id]) c++; });
+  return c;
+}
+
+function getTotalLearned() {
+  var total = 0;
+  taskOrder.forEach(function(id) { if (doneSet[id]) total += taskCounts[id]; });
+  return total;
+}
+
+function closeModuleDone() {
+  document.getElementById('moduleDoneCard').classList.remove('show');
+  // 关闭当前详情页
+  document.querySelectorAll('.detail-page').forEach(function(p) {
+    p.classList.remove('active', 'fade-in');
+  });
+  // 根据来源回到对应页面
+  if (detailFrom === 'read') {
+    document.getElementById('readPage').style.display = 'block';
+    renderReadTaskArea(); // 刷新阅读页任务区状态
+  } else {
+    document.getElementById('homePage').style.display = 'block';
+    document.getElementById('bottomNav').style.display = 'flex';
+  }
+  updateProgress();
+}
+
+function goNextFromDone() {
+  document.getElementById('moduleDoneCard').classList.remove('show');
+  if (!currentDoneType) return;
+  var nextTask = getNextUndone(currentDoneType);
+  if (nextTask) {
+    // 关闭当前详情页，打开下一个
+    document.querySelectorAll('.detail-page').forEach(function(p) {
+      p.classList.remove('active', 'fade-in');
+    });
+    goDetail(nextTask);
+  } else {
+    // 全部完成，回首页（撒花+明天继续在首页触发）
+    goHome();
+  }
+}
+
+// ====== 页面导航 ======
+function goDetail(id) {
+  detailFrom = 'home';
+  isTodayLearning = true; // 从首页进入 = 今日学习，可以撒花
+  document.getElementById('homePage').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  var page = document.getElementById('detail-' + id);
+  page.classList.add('active');
+  page.classList.add('fade-in');
+  page.scrollTop = 0;
+  // 如果已完成，不需要重新初始化卡片
+  if (!doneSet[id] && (id === 'vocab' || id === 'swap' || id === 'phrase')) {
+    initCards(id);
+  }
+}
+
+// 从阅读页进入详情页
+function goDetailFromRead(id) {
+  detailFrom = 'read';
+  // 只有从首页进入阅读页时才是今日学习（可撒花），往期外刊和我的页面进入都是补学
+  isTodayLearning = (readFrom === 'home');
+  document.getElementById('readPage').style.display = 'none';
+  var page = document.getElementById('detail-' + id);
+  page.classList.add('active');
+  page.classList.add('fade-in');
+  page.scrollTop = 0;
+  // 如果已完成，不需要重新初始化卡片
+  if (!doneSet[id] && (id === 'vocab' || id === 'swap' || id === 'phrase')) {
+    initCards(id);
+  }
+}
+
+function goHome() {
+  document.querySelectorAll('.detail-page').forEach(function(p) {
+    p.classList.remove('active', 'fade-in');
+  });
+  if (detailFrom === 'read') {
+    document.getElementById('readPage').style.display = 'block';
+  } else {
+    document.getElementById('homePage').style.display = 'block';
+    document.getElementById('bottomNav').style.display = 'flex';
+  }
+  updateProgress();
+}
+
+// ====== 阅读页学习任务区动态渲染 ======
+var readTaskIcons = {vocab:'📦', swap:'🔄', phrase:'💬', sentence:'📐'};
+var readTaskDescs = {vocab:'考研英语高频核心词', swap:'考研阅读的提分密码', phrase:'写作翻译的加分利器', sentence:'考研英语的兜底王牌'};
+var readTaskNames = {vocab:'背单词', swap:'同义替换', phrase:'常考短语', sentence:'长难句'};
+
+function renderReadTaskArea() {
+  var area = document.getElementById('readTaskArea');
+  if (!area) return;
+  var html = '';
+  taskOrder.forEach(function(id, i) {
+    var isDone = !!doneSet[id];
+    var isLast = (i === taskOrder.length - 1);
+    html += '<div style="display:flex;align-items:center;padding:12px 14px;' + (isLast ? '' : 'border-bottom:.5px solid var(--bd);') + 'cursor:pointer" onclick="goDetailFromRead(\'' + id + '\')">';
+    if (isDone) {
+      html += '<span style="width:20px;height:20px;border-radius:50%;background:var(--green-bg);color:var(--green);font-size:12px;display:flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0">✓</span>';
+      html += '<div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--t3)">' + readTaskNames[id] + '</div></div>';
+      html += '<span style="font-size:12px;color:var(--green);font-weight:500">已学</span>';
+    } else {
+      html += '<span style="font-size:18px;margin-right:10px">' + readTaskIcons[id] + '</span>';
+      html += '<div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--t1)">' + readTaskNames[id] + '</div><div style="font-size:11px;color:var(--t3);margin-top:1px">' + readTaskDescs[id] + '</div></div>';
+      html += '<span style="font-size:13px;color:var(--purple);font-weight:500">去学习 ›</span>';
+    }
+    html += '</div>';
+  });
+  area.innerHTML = html;
+}
+
+// ====== 每日译句/每日一题 ======
+var optState = {};
+
+function selectOpt(el, groupId, letter) {
+  var container = el.closest('.question-box');
+  if (!container) return;
+  container.querySelectorAll('.option').forEach(function(o) { o.classList.remove('selected'); });
+  el.classList.add('selected');
+  optState[groupId] = letter;
+}
+
+function submitOpt(groupId, answerBoxId) {
+  if (!optState[groupId]) return;
+  var answerBox = document.getElementById(answerBoxId);
+  if (!answerBox) return;
+  var container = answerBox.closest('.question-box');
+  if (container) {
+    container.querySelectorAll('.option').forEach(function(o) {
+      o.style.pointerEvents = 'none';
+      if (o.getAttribute('data-correct') === 'true') {
+        o.classList.remove('selected');
+        o.classList.add('correct');
+      }
+    });
+    var btn = container.querySelector('.submit-btn');
+    if (btn) btn.style.display = 'none';
+  }
+  answerBox.classList.add('show');
+}
+
+var taskDesc = {
+  vocab:    {done:'今日单词已掌握', todo:'考研英语高频核心词'},
+  swap:     {done:'今日替换已掌握', todo:'考研阅读的提分密码'},
+  phrase:   {done:'今日短语已掌握', todo:'写作翻译的加分利器'},
+  sentence: {done:'今日长难句已攻克', todo:'考研英语的兜底王牌'}
+};
+
+var isTodayLearning = true; // 是否为今日学习（补学时为false，不撒花）
+
+function updateProgress() {
+  var totalDone = 0;
+  taskOrder.forEach(function(id) {
+    var isDone = !!doneSet[id];
+    if (isDone) totalDone++;
+    var descEl = document.getElementById('desc' + id.charAt(0).toUpperCase() + id.slice(1));
+    if (descEl && taskDesc[id]) {
+      descEl.textContent = taskDesc[id].todo;
+    }
+  });
+  var total = taskOrder.length;
+  var pct = Math.round(totalDone / total * 100);
+
+  // 更新今日打卡目标（独立区域）
+  var goalPct = document.getElementById('goalPct');
+  if (goalPct) goalPct.textContent = totalDone + '/' + total;
+  var goalBars = document.getElementById('goalBars');
+  if (goalBars) {
+    var bars = goalBars.querySelectorAll('.goal-bar');
+    bars.forEach(function(bar, i) {
+      if (i < totalDone) {
+        bar.classList.remove('done-no');
+        bar.classList.add('done-yes');
+      } else {
+        bar.classList.remove('done-yes');
+        bar.classList.add('done-no');
+      }
+    });
+  }
+
+  if (totalDone >= total && isTodayLearning) {
+    launchConfetti();
+  }
+}
+
+var confettiColors = ['#534AB7','#7F77DD','#6DD46D','#FFD166','#EF476F','#06D6A0','#FFB347'];
+var confettiFired = false;
+
+function launchConfetti() {
+  if (confettiFired) return;
+  confettiFired = true;
+  var layer = document.getElementById('confettiLayer');
+  var overlay = document.getElementById('allDoneOverlay');
+  var W = layer.offsetWidth || 375;
+  var H = layer.offsetHeight || 740;
+  var particles = [];
+  var count = 80;
+
+  for (var i = 0; i < count; i++) {
+    var el = document.createElement('div');
+    el.className = 'confetti-piece';
+    var size = Math.random() * 7 + 5;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    layer.appendChild(el);
+
+    var angle = -(Math.random() * 160 + 10) * Math.PI / 180;
+    var speed = Math.random() * 14 + 8;
+    particles.push({
+      el: el,
+      x: W * 0.3 + Math.random() * W * 0.4,
+      y: H,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      gravity: 0.4 + Math.random() * 0.2,
+      rot: Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 12,
+      alpha: 1,
+      dead: false
+    });
+  }
+
+  function tick() {
+    var alive = false;
+    for (var j = 0; j < particles.length; j++) {
+      var p = particles[j];
+      if (p.dead) continue;
+      p.vy += p.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      if (p.y > H + 20) {
+        p.alpha -= 0.05;
+      }
+      if (p.alpha <= 0) {
+        p.dead = true;
+        if (p.el.parentNode) p.el.parentNode.removeChild(p.el);
+        continue;
+      }
+      alive = true;
+      p.el.style.left = p.x + 'px';
+      p.el.style.top = p.y + 'px';
+      p.el.style.opacity = p.alpha;
+      p.el.style.transform = 'rotate(' + p.rot + 'deg)';
+    }
+    if (alive) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // 撒花同时显示完成覆盖卡
+  setTimeout(function() { if (overlay) overlay.classList.add('show'); }, 400);
+}
+
+function closeAllDone() {
+  document.getElementById('allDoneOverlay').classList.remove('show');
+}
+
+// ====== 新手说明页 ======
+var introFrom = 'first'; // 'first' 首次进入, 'profile' 从我的页面
+
+function closeIntro() {
+  document.getElementById('introPage').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'flex';
+  if (introFrom === 'profile') {
+    document.getElementById('profilePage').style.display = 'block';
+  } else {
+    document.getElementById('homePage').style.display = 'block';
+  }
+  localStorage.setItem('introSeen', '1');
+}
+
+function showIntro() {
+  introFrom = 'profile';
+  document.getElementById('introBtn').textContent = '我知道了';
+  document.getElementById('introSkip').style.display = 'none';
+  document.getElementById('profilePage').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  document.getElementById('introPage').style.display = 'block';
+}
+
+// 首次进入自动显示说明页（刷新演示时注释掉下行可跳过）
+// if (localStorage.getItem('introSeen')) closeIntro();
+
+// 首次进入说明页时隐藏底部导航
+document.getElementById('bottomNav').style.display = 'none';
+
+// ====== Tab切换 ======
+function switchTab(tab) {
+  var home = document.getElementById('homePage');
+  var vocab = document.getElementById('vocabPage');
+  var profile = document.getElementById('profilePage');
+  var navHome = document.getElementById('navHome');
+  var navVocab = document.getElementById('navVocab');
+  var navProfile = document.getElementById('navProfile');
+  // 隐藏所有页面，取消所有导航高亮
+  home.style.display = 'none';
+  vocab.style.display = 'none';
+  profile.style.display = 'none';
+  navHome.classList.remove('active');
+  navVocab.classList.remove('active');
+  navProfile.classList.remove('active');
+  // 显示目标页面，高亮对应导航
+  if (tab === 'home') {
+    home.style.display = 'block';
+    navHome.classList.add('active');
+  } else if (tab === 'vocab') {
+    vocab.style.display = 'block';
+    navVocab.classList.add('active');
+  } else {
+    profile.style.display = 'block';
+    navProfile.classList.add('active');
+  }
+  document.getElementById('bottomNav').style.display = 'flex';
+}
+
+// ====== 已学内容列表页 ======
+var learnListPages = ['learnSwapPage','learnPhrasePage','learnSentencePage'];
+
+function showLearnList(type) {
+  // 隐藏"我的"页面和底部导航
+  document.getElementById('profilePage').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  // 隐藏所有列表页
+  learnListPages.forEach(function(id) { document.getElementById(id).style.display = 'none'; });
+  // 显示目标页
+  var map = { swap:'learnSwapPage', phrase:'learnPhrasePage', sentence:'learnSentencePage' };
+  if (map[type]) document.getElementById(map[type]).style.display = 'block';
+}
+
+function backToProfile() {
+  // 隐藏所有列表页
+  learnListPages.forEach(function(id) { document.getElementById(id).style.display = 'none'; });
+  // 显示"我的"页面和底部导航
+  document.getElementById('profilePage').style.display = 'block';
+  document.getElementById('bottomNav').style.display = 'flex';
+}
+
+// 历史外刊
+var historyFrom = 'home'; // 记录从哪里进入历史页
+function showHistoryPage() {
+  // 记录来源
+  if (document.getElementById('profilePage').style.display !== 'none') {
+    historyFrom = 'profile';
+  } else {
+    historyFrom = 'home';
+  }
+  document.getElementById('homePage').style.display = 'none';
+  document.getElementById('profilePage').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  document.getElementById('historyPage').style.display = 'block';
+}
+function closeHistoryPage() {
+  document.getElementById('historyPage').style.display = 'none';
+  if (historyFrom === 'profile') {
+    document.getElementById('profilePage').style.display = 'block';
+  } else {
+    document.getElementById('homePage').style.display = 'block';
+  }
+  document.getElementById('bottomNav').style.display = 'flex';
+}
+
+// 阅读页
+var readFrom = 'home'; // 记录从哪里进入阅读页
+var detailFrom = 'home'; // 记录从哪里进入详情页
+var readFromLearnList = ''; // 记录从哪个已学列表页进入（如 'learnSwapPage'）
+function showReadPage() {
+  // 判断来源：从哪个页面进入阅读页
+  if (document.getElementById('historyPage').style.display !== 'none') {
+    readFrom = 'history';
+    readFromLearnList = '';
+  } else if (document.getElementById('profilePage').style.display !== 'none') {
+    readFrom = 'profile';
+    readFromLearnList = '';
+  } else if (learnListPages.some(function(id) { return document.getElementById(id).style.display !== 'none'; })) {
+    readFrom = 'profile';
+    // 记住具体的列表页
+    learnListPages.forEach(function(id) {
+      if (document.getElementById(id).style.display !== 'none') {
+        readFromLearnList = id;
+      }
+    });
+  } else {
+    readFrom = 'home';
+    readFromLearnList = '';
+  }
+  document.getElementById('homePage').style.display = 'none';
+  document.getElementById('historyPage').style.display = 'none';
+  document.getElementById('profilePage').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  // 隐藏所有已学列表页
+  learnListPages.forEach(function(id) { document.getElementById(id).style.display = 'none'; });
+  document.getElementById('readPage').style.display = 'block';
+  // 动态渲染阅读页学习任务区
+  renderReadTaskArea();
+}
+function closeReadPage() {
+  document.getElementById('readPage').style.display = 'none';
+  if (readFrom === 'history') {
+    document.getElementById('historyPage').style.display = 'block';
+  } else if (readFrom === 'profile') {
+    if (readFromLearnList) {
+      // 返回到具体的已学列表页
+      document.getElementById(readFromLearnList).style.display = 'block';
+    } else {
+      document.getElementById('profilePage').style.display = 'block';
+    }
+    document.getElementById('bottomNav').style.display = 'flex';
+  } else {
+    document.getElementById('homePage').style.display = 'block';
+    document.getElementById('bottomNav').style.display = 'flex';
+  }
+}
+
+// ====== 音频控制逻辑 ======
+var audioPlaying = false;
+var audioCurrentSent = 0;
+var audioTotalSents = 7;
+var audioSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+var audioSpeedIdx = 1;
+var audioTimer = null;
+
+function updateAudioUI() {
+  // 更新播放按钮
+  var btn = document.getElementById('audioPlayBtn');
+  if (btn) btn.textContent = audioPlaying ? '⏸' : '▶';
+  // 更新进度
+  var pos = document.getElementById('audioPos');
+  if (pos) pos.textContent = (audioCurrentSent + 1) + '/' + audioTotalSents;
+  // 更新进度条
+  var fill = document.getElementById('audioProgressFill');
+  if (fill) fill.style.width = Math.round((audioCurrentSent + 1) / audioTotalSents * 100) + '%';
+  // 更新句子高亮
+  document.querySelectorAll('.sent-span').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  var activeSent = document.querySelector('.sent-span[data-sent="' + audioCurrentSent + '"]');
+  if (activeSent) {
+    activeSent.classList.add('active');
+    activeSent.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+}
+
+function audioToggle() {
+  audioPlaying = !audioPlaying;
+  updateAudioUI();
+  if (audioPlaying) {
+    // 模拟播放：3秒后自动跳下一句
+    startAudioTimer();
+  } else {
+    stopAudioTimer();
+  }
+}
+
+function startAudioTimer() {
+  stopAudioTimer();
+  audioTimer = setTimeout(function() {
+    if (audioCurrentSent < audioTotalSents - 1) {
+      audioCurrentSent++;
+      updateAudioUI();
+      startAudioTimer();
+    } else {
+      // 播完最后一句，暂停
+      audioPlaying = false;
+      updateAudioUI();
+    }
+  }, 3000 / audioSpeeds[audioSpeedIdx]);
+}
+
+function stopAudioTimer() {
+  if (audioTimer) {
+    clearTimeout(audioTimer);
+    audioTimer = null;
+  }
+}
+
+function audioPrev() {
+  if (audioCurrentSent > 0) {
+    audioCurrentSent--;
+    updateAudioUI();
+    if (audioPlaying) startAudioTimer();
+  }
+}
+
+function audioNext() {
+  if (audioCurrentSent < audioTotalSents - 1) {
+    audioCurrentSent++;
+    updateAudioUI();
+    if (audioPlaying) startAudioTimer();
+  }
+}
+
+function toggleSpeedPopup() {
+  var popup = document.getElementById('audioSpeedPopup');
+  if (popup) popup.classList.toggle('show');
+}
+
+function setAudioSpeed(idx) {
+  audioSpeedIdx = idx;
+  var el = document.getElementById('audioSpeed');
+  if (el) el.textContent = audioSpeeds[idx] + 'x';
+  // 更新popup高亮
+  var items = document.querySelectorAll('.asp-item');
+  items.forEach(function(item) {
+    item.classList.remove('active');
+    if (parseInt(item.getAttribute('data-speed')) === idx) {
+      item.classList.add('active');
+    }
+  });
+  // 关闭popup
+  var popup = document.getElementById('audioSpeedPopup');
+  if (popup) popup.classList.remove('show');
+  if (audioPlaying) startAudioTimer();
+}
+
+// 点击其他区域关闭倍速弹窗
+document.addEventListener('click', function(e) {
+  var popup = document.getElementById('audioSpeedPopup');
+  var speedBtn = document.getElementById('audioSpeed');
+  if (popup && !popup.contains(e.target) && e.target !== speedBtn) {
+    popup.classList.remove('show');
+  }
+});
+
+// 首页"听外刊"入口
+function showReadPageWithAudio() {
+  showReadPage();
+  audioPlaying = true;
+  audioCurrentSent = 0;
+  updateAudioUI();
+  startAudioTimer();
+}
+
+// 关闭阅读页时暂停音频
+var _origCloseReadPage = closeReadPage;
+closeReadPage = function() {
+  audioPlaying = false;
+  stopAudioTimer();
+  updateAudioUI();
+  _origCloseReadPage();
+};
+
+// 长难句卡片展开/收起
+function toggleSentence(card) {
+  var detail = card.querySelector('.sc-detail');
+  var icon = card.querySelector('.sc-toggle-icon');
+  if (!detail) return;
+  var isOpen = detail.style.display !== 'none';
+  detail.style.display = isOpen ? 'none' : 'block';
+  if (icon) icon.textContent = isOpen ? '结构拆解 ›' : '收起 ‹';
+}
+</script>
+
+</body>
+</html>
